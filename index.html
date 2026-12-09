@@ -470,6 +470,12 @@ const p2=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`};
 let S=JSON.parse($('#state').textContent);
 S.pages=S.pages||{};S.rnoms=S.rnoms||[];S.clipCats=S.clipCats||[...new Set((S.clips||[]).map(c=>c.cat).filter(Boolean))];S.history=S.history||[];S.crew=S.crew||{};S.histPage=S.histPage||{title:'HISTORY'};S.awcats=S.awcats||['신인상','베스트커플상','개근상'];S.noms=S.noms||[];S.heroes=S.heroes||[{title:'BAEMINDONG HUB',sub1:'',sub2:''}];while(S.heroes.length<3)S.heroes.push({title:'',sub1:'',sub2:'',link:'',cta:'',photo:''});S.clips=S.clips||[];S.hero=S.hero||{title:'BAEMINDONG HUB',sub1:'배민동 · CREW CONTENT',sub2:'SOOP FAN ARCHIVE'};S.features=S.features||[];S.history=S.history||[];S.awards=S.awards||[];
+/* SOOP 방송국 주소로 프로필 사진 자동 채우기 (사진을 따로 넣지 않은 멤버만) */
+const SOOPID=m=>{for(const u of [m.channel,...(Array.isArray(m.links)?m.links:[])]){const r=String(u||'').match(/(?:sooplive\.(?:com|co\.kr)|afreecatv\.com)\/(?:station\/)?([A-Za-z0-9_]+)/);if(r&&r[1]!=='station')return r[1].toLowerCase()}return ''};
+const SOOPIMG=id=>{const a=id.slice(0,2);return ['https://profile.img.sooplive.com','https://stimg.sooplive.com','https://profile.img.sooplive.co.kr','https://stimg.sooplive.co.kr','https://stimg.afreecatv.com'].map(h=>`${h}/LOGO/${a}/${id}/${id}.jpg`)};
+const AUTOPH={};
+if(!window.claude){S.members.forEach(m=>{if(!m.photo){const id=SOOPID(m);if(id){const c=SOOPIMG(id);m.photo=c[0];AUTOPH[c[0]]={c,n:(m.name||'?').slice(0,1)}}}})}
+document.addEventListener('error',e=>{const im=e.target;if(!(im instanceof HTMLImageElement))return;const src=im.getAttribute('src');let k=Object.keys(AUTOPH).find(x=>AUTOPH[x].c.includes(src));if(!k)return;const L=AUTOPH[k],i=L.c.indexOf(src);if(i+1<L.c.length){im.src=L.c[i+1]}else{const sp=document.createElement('span');sp.textContent=L.n;im.replaceWith(sp)}},true);
 let view='home',tab='hot',grp='전체',hk='전체',artifact=null,assets=null,editing=false;
 let ym=(()=>{const d=new Date();return [d.getFullYear(),d.getMonth()]})(),selDay=null;
 const VIEWS=['home','members','schedule','clip','awards'];

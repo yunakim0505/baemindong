@@ -608,8 +608,16 @@ let aEd=null,nEd=null,preset=null,atab='win';
 {const al=document.getElementById('alist');const pv=(t,on)=>{const v=t&&t.querySelector('.tvid');if(!v)return;if(on){v.play().catch(()=>{})}else{v.pause();try{v.currentTime=0}catch(e){}}};al.addEventListener('mouseover',e=>{const t=e.target.closest('.tile.hasv');if(t&&!t.contains(e.relatedTarget))pv(t,true)});al.addEventListener('mouseout',e=>{const t=e.target.closest('.tile.hasv');if(t&&!t.contains(e.relatedTarget))pv(t,false)});al.addEventListener('click',e=>{if(e.target.closest('button,a,label,input'))return;const t=e.target.closest('.tile.hasv');if(!t)return;pv(t,false);const it=(S[t.dataset.vk]||[])[Number(t.dataset.vi)];if(!it)return;const vs=VIDS(it);if(vs.length)openVids(it.who,vs,0)})}
 let REC={},VOTES={},UID=null,DBH=null,CANW=null,CANEDIT=false,rsort='hot',rcat='전체',rbusy=false;
 const allRecs=()=>{const out=[];for(const [u,d] of Object.entries(REC)){(d&&Array.isArray(d.items)?d.items:[]).forEach(it=>{if(it&&it.id)out.push({...it,uid:u,key:u+':'+it.id})})}return out};
-const upsOf=k=>Object.values(VOTES).filter(v=>v&&v.ups&&v.ups[k]).length;
-const myUp=k=>!!(UID&&VOTES[UID]&&VOTES[UID].ups&&VOTES[UID].ups[k]);
+/* Vercel 배포용 투표: /api/vote (브라우저당 1표) */
+const WEBV=!window.claude;const WEB={ok:false,counts:{},mine:{}};
+const VOTER=(()=>{if(!WEBV)return '';let v='';try{v=localStorage.getItem('bmd-voter')||''}catch(e){}if(!/^[a-z0-9]{16,40}$/.test(v)){v=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(36).padStart(2,'0')).join('').slice(0,24);try{localStorage.setItem('bmd-voter',v)}catch(e){}}return v})();
+const webSet=d=>{WEB.counts=d.counts||{};WEB.mine={};(d.mine||[]).forEach(k=>WEB.mine[k]=true);WEB.ok=true;if(view==='awards')awards()};
+async function webLoad(){try{const r=await fetch('/api/vote?voter='+VOTER,{cache:'no-store'});if(r.ok)webSet(await r.json())}catch(e){}}
+let webBusy=false;
+async function webVote(k){if(webBusy)return;webBusy=true;const up=!WEB.mine[k];const pc={...WEB.counts},pm={...WEB.mine};if(up){WEB.mine[k]=true;WEB.counts[k]=(WEB.counts[k]||0)+1}else{delete WEB.mine[k];WEB.counts[k]=Math.max(0,(WEB.counts[k]||1)-1)}awards();
+  try{const r=await fetch('/api/vote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:k,voter:VOTER,up})});if(!r.ok)throw 0;webSet(await r.json())}catch(e){WEB.counts=pc;WEB.mine=pm;awards();toast('투표를 저장하지 못했어요. 잠시 후 다시 해주세요')}finally{webBusy=false}}
+const upsOf=k=>WEBV?(WEB.counts[k]||0):Object.values(VOTES).filter(v=>v&&v.ups&&v.ups[k]).length;
+const myUp=k=>WEBV?!!WEB.mine[k]:!!(UID&&VOTES[UID]&&VOTES[UID].ups&&VOTES[UID].ups[k]);
 const TH=()=>Math.max(1,Number(S.recTh)||5);
 const promoted=c=>{const m={};allRecs().filter(r=>(Number(r.ed)||1)===aEd&&r.cat===c).forEach(r=>{const u=upsOf(r.key);if(u>=TH()&&!S.noms.some(n=>(Number(n.ed)||1)===aEd&&n.cat===c&&n.who===r.who)&&(!m[r.who]||m[r.who].u<u))m[r.who]={...r,u}});return Object.values(m).sort((a,b)=>b.u-a.u)};
 const rface=n=>{const ph=safeImg(mem(n).photo);return ph?`<img src="${esc(ph)}" alt="">`:`<span>${esc(String(n||'?').slice(0,1))}</span>`};
@@ -630,7 +638,7 @@ async function recSubmit(){const who=$('#rfWho').value.trim(),text=$('#rfText').
   const mineItems=(REC[UID]&&Array.isArray(REC[UID].items))?REC[UID].items:[];if(mineItems.length>=20){toast('한 사람당 추천은 20개까지예요');return}
   const it={id:Date.now().toString(36),ed:aEd,cat,who:who.slice(0,30),text:text.slice(0,120),by:by.slice(0,20),createdAt:new Date().toISOString()};
   if(await recWrite('recs/'+UID,{items:[...mineItems,it]})){REC[UID]={items:[...mineItems,it]};toast('추천을 올렸어요');awards()}}
-async function recVote(k){const ups={...((VOTES[UID]&&VOTES[UID].ups)||{})};if(ups[k])delete ups[k];else ups[k]=true;const prev=VOTES[UID];VOTES[UID]={ups};awards();if(!await recWrite('votes/'+UID,{ups})){VOTES[UID]=prev;awards()}}
+async function recVote(k){if(WEBV)return webVote(k);const ups={...((VOTES[UID]&&VOTES[UID].ups)||{})};if(ups[k])delete ups[k];else ups[k]=true;const prev=VOTES[UID];VOTES[UID]={ups};awards();if(!await recWrite('votes/'+UID,{ups})){VOTES[UID]=prev;awards()}}
 async function recDel(k){const i=k.indexOf(':'),u=k.slice(0,i),id=k.slice(i+1);const items=((REC[u]&&REC[u].items)||[]).filter(x=>x.id!==id);if(await recWrite('recs/'+u,{items})){REC[u]={items};awards();toast('삭제했어요')}}
 
 const edsOf=a=>[...new Set(a.map(x=>Number(x.ed)||1))].sort((x,y)=>y-x);
@@ -655,7 +663,7 @@ function awards(){
     const win=has?`<div class="acd"><div class="afr">${head}<div class="aph">${safeImg(w.img)?`<img src="${esc(safeImg(w.img))}" alt="${esc(w.who)}">`:`<span class="ini" style="display:contents">${face(w.who).replace('class="pair"','class="pair" style="position:absolute;inset:0;font-size:56px"')}</span>`}${up('awards',w.i)}</div><div class="acat"><i></i>${esc(c)} 수상자</div><div class="anm ksf gt${ppl(w.who).length>1?' cp':''}">${esc(w.who)}</div>${w.note?`<div class="ant">${esc(w.note)}</div>`:''}<div>${link(w.link,w.linkText)}</div><div>${eb('awards',w.i,'수상자 수정')}</div></div></div>`
       :`<div class="acd"><div class="afr">${head}<div class="pend">수상자 발표 예정</div><div class="acat"><i></i>${esc(c)}</div><div class="ant">${esc((w&&w.note)||'후보 중 한 명이 수상해요')}</div><div>${w?link(w.link,w.linkText):''}</div><div style="margin-top:10px">${w?eb('awards',w.i,'수상자 정하기'):`<button class="eb ed" type="button" data-setwin="${esc(c)}">＋ 수상자 정하기</button>`}</div></div></div>`;
     const vk=n=>'r|'+(Number(n.ed)||1)+'|'+n.cat+'|'+n.who;
-    const can=!!(DBH&&UID&&CANW!==false);
+    const can=WEBV?WEB.ok:!!(DBH&&UID&&CANW!==false);
     const TH_I='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><path d="M7 10l4-7a2 2 0 0 1 3 2l-1 4h6a2 2 0 0 1 2 2.3l-1.3 8A2 2 0 0 1 17.7 21H7"/></svg>';
     const T=(n,src,auto)=>{const isW=src==='noms'&&has&&w.who===n.who||auto&&has&&w.who===n.who;const im=safeImg(n.img);const k=vk(n),mine=myUp(k);
       return `<div class="tile${isW?' win':''}${auto?' auto':''}${VIDS(n).length?' hasv':''}" data-vk="${src}" data-vi="${n.i}">${VIDS(n).length?`<video class="tvid" src="${esc(VIDS(n)[0].url)}" muted loop playsinline preload="metadata"></video><span class="vtag">▶ 영상${VIDS(n).length>1?' '+VIDS(n).length+'개':''}</span>`:''}${im?`<img src="${esc(im)}" alt="${esc(n.who)}">`:`<div class="tph">${face(n.who)}</div>`}${isW?'<span class="crown">WINNER</span>':auto?`<span class="rk in">💜 추천 ${n.u}표</span>`:(src==='rnoms'&&n.u>0&&n.rank<=5?`<span class="rk in">${n.rank}위 · 후보</span>`:'')}${up(src,n.i)}<div class="tov"><b>${esc(n.who)}</b>${n.sub?`<span class="sb">${esc(n.sub)}</span>`:''}${src==='rnoms'&&!auto?`<button type="button" class="vbtn${mine?' on':''}" data-up="${esc(k)}" ${can?'':'disabled'} aria-pressed="${mine}" aria-label="${esc(n.who)} 추천">${TH_I}<span>${n.u}</span></button>`:''}${link(n.link,n.linkText)}${socRow(n)}<div class="nacts">${eb(src,n.i,'수정')}${!isW&&(src==='noms'||auto)?`<button class="eb ed" type="button" ${auto?'data-crownr':'data-crown'}="${n.i}">👑 수상</button>`:''}</div></div></div>`};
@@ -866,6 +874,7 @@ route();
   try{const db=await window.claude?.use('db');if(db){DBH=db;db.collection('recs').onSnapshot(q=>{REC={};q.docs.forEach(d=>{REC[d.id]=d.data()});if(view==='awards')awards()},()=>{});db.collection('votes').onSnapshot(q=>{VOTES={};q.docs.forEach(d=>{VOTES[d.id]=d.data()});if(view==='awards')awards()},()=>{})}}catch(e){}
   try{const db=await window.claude?.use('db');if(db){db.doc('live/status').onSnapshot(sn=>{if(sn.exists){LIVE=sn.data();if(view==='home'||view==='members')render()}},()=>{})}}catch(e){}
   if(artifact){$('#editToggle').hidden=false}
+  if(WEBV){webLoad();setInterval(()=>{if(view==='awards'&&!document.hidden)webLoad()},30000)}
 })();
 }
 </script>

@@ -153,7 +153,7 @@ h2{font-size:clamp(26px,3.4vw,34px)}a{color:inherit}html{scroll-padding-top:90px
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,130px));gap:12px}
 .rc{overflow:hidden;display:flex;flex-direction:column;border-radius:12px;border-color:var(--rcl)}
 .rph{position:relative;aspect-ratio:1/1;background:linear-gradient(160deg,#c9b4ff,#7f9cff);display:grid;place-items:center;font-size:38px;font-weight:800;color:rgba(255,255,255,.6);overflow:hidden}.rc{border-radius:14px}.rc .badge.lv{font-size:10px;padding:1px 7px}.rc .up{font-size:11px;min-height:28px;inset:auto 6px 6px 6px}
-.rph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.rph:has(img){background:var(--rbg)!important}
 .rph .lv{position:absolute;left:8px;top:8px;font-size:11px;padding:2px 8px}
 .up{position:absolute;inset:auto 8px 8px 8px;display:none;justify-content:center;align-items:center;gap:6px;min-height:36px;border-radius:10px;background:rgba(20,14,34,.78);color:#fff;font-size:13px;font-weight:700;cursor:pointer}
 body.editing .up{display:flex}.up input{position:absolute;width:1px;height:1px;opacity:0}
@@ -584,7 +584,7 @@ function playClip(i){const c=S.clips[i];if(!c)return;thCur=i;cur=null;const ord=
   const v=$('#thVid');if(v)v.addEventListener('ended',()=>{if(ord.length>1&&vok(nx.video))playClip(nx.i)});
   const cp=$('#thCopy');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(c.url);toast('링크를 복사했어요')}catch(e){toast('복사하지 못했어요')}};
 }
-$('#dlg').addEventListener('close',()=>{const v=$('#dform video');if(v)v.pause();$('#dlg').classList.remove('th');thCur=null});
+$('#dlg').addEventListener('close',()=>{$('#dform').querySelectorAll('video').forEach(v=>{try{v.pause()}catch(e){}});$('#dform').querySelectorAll('iframe').forEach(f=>f.remove());$('#dlg').classList.remove('th');thCur=null});
 function clip(){
   const P=S.pages.clip||{};$('#cEye').textContent=P.eyebrow||'';$('#cTitle').textContent=P.title||'CLIP';$('#cIntro').textContent=P.intro||'';
   const ALL=S.clipAll||'전체';const cats=[ALL,...S.clipCats];if(!cats.includes(cf))cf=ALL;

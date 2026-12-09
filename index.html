@@ -131,7 +131,7 @@ h2{font-size:clamp(26px,3.4vw,34px)}a{color:inherit}html{scroll-padding-top:90px
 .notice{padding:12px 14px;margin-bottom:10px}
 @media(max-width:900px){.hrow{grid-template-columns:minmax(0,1fr);grid-auto-rows:320px}.hrow .hbig{height:320px}.two{grid-template-columns:minmax(0,1fr)}.htx{max-width:88%}}
 /* 홈: 스크롤 없이 화면에 맞추기 */
-#v-home .hb{padding-top:16px;padding-bottom:16px}#hrow.hrow{gap:12px;grid-auto-rows:max(150px,calc((100svh - var(--toph,76px) - 40px - 12px)/2))}#hrow .hbig{height:100%}body:has(#v-home:not([hidden])) footer{display:none}
+#v-home .hb{padding-top:16px;padding-bottom:16px}#hrow.hrow{gap:12px;grid-auto-rows:max(150px,calc((100svh - var(--toph,76px) - 40px - 12px)/2))}#hrow .hbig{height:100%}
 @media(max-width:900px){#hrow.hrow{grid-auto-rows:max(140px,calc((100svh - var(--toph,76px) - 40px - 24px)/3))}}
 </style>
 <main id="v-home" data-view="home">
@@ -390,6 +390,38 @@ a.hr:hover{border-color:var(--pur)}
 /* 후보 칸 크기 줄이기 */
 .ntl{grid-template-columns:repeat(auto-fill,minmax(132px,160px));grid-auto-rows:210px;gap:10px}.tile{min-height:0;border-radius:10px}.tph{font-size:40px;padding-top:22px}.tph>img{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:96px;height:96px;border-radius:50%;object-fit:cover}.tph .pair{inset:14px 18px auto!important;height:96px;border-radius:48px;overflow:hidden}.tph .pair span{font-size:30px}.tile .rk,.tile .crown{font-size:10px;padding:2px 7px;top:7px}.tile .rk{left:7px}.vtag{font-size:10px;top:7px;right:7px;padding:2px 6px}.tov{padding:8px 8px 10px;gap:2px}.tov b{font-size:14px}.tov .sb{font-size:11px}.vbtn{min-width:72px;min-height:30px;padding:0 12px;font-size:13px;border-radius:9px;gap:5px;margin-top:4px}.vbtn svg{width:14px;height:14px}.tsoc .soc{width:24px;height:24px}.tsoc .soc svg{width:14px;height:14px}.nbox{padding:16px}.nbox .t{margin-bottom:12px}.cbh{margin-bottom:12px}.cbh h2{font-size:clamp(24px,2.8vw,32px)}.blks{gap:clamp(26px,3.5vw,40px)}
 @media(max-width:600px){.ntl{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));grid-auto-rows:200px}}
+/* AWARDS 테마: 핑크·자주 무대 조명 + 은빛 글씨 (레이아웃은 그대로) */
+.cer{background:radial-gradient(60% 38% at 50% -6%,rgba(255,255,255,.55),rgba(255,200,235,.18) 40%,transparent 70%),radial-gradient(70% 60% at 88% 30%,rgba(255,150,200,.45),transparent 65%),radial-gradient(60% 55% at 8% 70%,rgba(150,70,170,.5),transparent 65%),linear-gradient(160deg,#4a1450 0%,#7a2a6e 38%,#b5477f 70%,#d86d97 100%)}
+.cer::before{content:"";position:absolute;left:-10%;right:-10%;top:-30px;height:180px;background:radial-gradient(40% 50% at 50% 30%,rgba(255,255,255,.7),rgba(255,220,240,.25) 45%,transparent 72%);pointer-events:none;filter:blur(6px)}
+.spk{opacity:1;background-image:radial-gradient(3px 3px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 28% 62%,#ffe0f0 50%,transparent 51%),radial-gradient(3px 3px at 84% 14%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 70% 40%,#fff 50%,transparent 51%),radial-gradient(3px 3px at 92% 76%,#ffd0e8 50%,transparent 51%),radial-gradient(2px 2px at 6% 86%,#fff 50%,transparent 51%),radial-gradient(2.5px 2.5px at 48% 90%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 58% 8%,#fff 50%,transparent 51%),radial-gradient(18px 18px at 20% 30%,rgba(255,220,240,.35),transparent 70%),radial-gradient(26px 26px at 78% 22%,rgba(255,255,255,.28),transparent 70%),radial-gradient(22px 22px at 90% 55%,rgba(255,200,230,.3),transparent 70%),radial-gradient(30px 30px at 10% 60%,rgba(255,230,245,.22),transparent 70%),radial-gradient(16px 16px at 64% 78%,rgba(255,255,255,.3),transparent 70%)}
+.spk::after{background:radial-gradient(60% 100% at 50% 100%,rgba(255,190,225,.35),transparent 70%)}
+.gt{background:linear-gradient(180deg,#ffffff 0%,#f6eef6 38%,#cbb8cf 55%,#ffffff 72%,#e2d3e4 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(255,190,235,.55)) drop-shadow(0 2px 2px rgba(60,10,50,.45))}
+.cth .en{color:#f5e9f3;text-shadow:0 0 8px rgba(255,200,240,.6);letter-spacing:.04em}
+.cth p{color:rgba(255,240,248,.85)}
+.seg{border-color:rgba(255,230,245,.55);background:rgba(70,15,60,.35);backdrop-filter:blur(4px)}
+.seg button{color:#fbeaf4}
+.seg button[aria-selected=true]{background:linear-gradient(180deg,#ffffff,#e9d7ea 55%,#c9b2cd);color:#4a1450;box-shadow:0 0 12px rgba(255,200,240,.5)}
+.etabs button{border-color:rgba(255,230,245,.5);color:#fbeaf4}
+.etabs button[aria-pressed=true]{background:linear-gradient(180deg,#ffffff,#e4d2e6);color:#4a1450}
+.cer .eb{background:rgba(255,255,255,.12);color:#fff0f8;border-color:#f5cfe3}
+.cbh h2{text-shadow:none}.cbh .ln{background:linear-gradient(90deg,rgba(255,240,250,.8),rgba(255,240,250,0))}.cbh .s{color:#fbe2ef}
+.nbox{background:rgba(70,15,65,.38);border-color:rgba(255,220,240,.35);backdrop-filter:blur(3px)}
+.nbox .t{color:#fff0f8}.nbox .t i,.acat i{background:radial-gradient(circle at 35% 35%,#fff,#f2c6e0 60%,#b0558d)}
+.acd{background:linear-gradient(160deg,#fff,#d6b4d4 35%,#fff 55%,#b886b4)}
+.afr{background:radial-gradient(90% 60% at 50% 0,#9b3a83,#4e1650 72%)}
+.afr::before{border-color:rgba(255,230,245,.45)}
+.aed{color:#fde6f3}.acat{color:#fff2f9}.ant{color:rgba(255,236,246,.78)}
+.aph{border-color:#f7e3f0;background:linear-gradient(160deg,#d98ab5,#6d2163)}
+.pend{border-color:rgba(255,230,245,.55);color:#fff0f8}
+.tile{border-color:rgba(255,225,242,.45);background:linear-gradient(160deg,#b4508e,#4e1650)}
+.tile::after{background:linear-gradient(transparent 40%,rgba(52,10,48,.92))}
+.tile.win{border-color:#fff;box-shadow:0 0 0 3px rgba(255,220,245,.35),0 0 18px rgba(255,190,235,.45)}
+.tile.auto{border-color:#f3c9e6}
+.tph{color:rgba(255,236,248,.35)}.tov .sb{color:#fbd9ec}
+.tile .rk{background:rgba(52,10,48,.72);color:#fde6f3}.tile .rk.in{background:linear-gradient(180deg,#ffffff,#e6cfe8);color:#4a1450}
+.vbtn{background:rgba(255,255,255,.16);border:1px solid rgba(255,235,248,.55);box-shadow:none}.vbtn:hover{background:rgba(255,255,255,.26)}.vbtn.on{background:linear-gradient(90deg,#ffffff,#f3cde4);color:#5a1a5a;border-color:#fff}
+.crown{background:linear-gradient(180deg,#ffffff,#e6d3e8);color:#4a1450}
+.lnk{background:rgba(255,255,255,.16);border-color:rgba(255,235,248,.45)}
 </style>
 <main id="v-awards" data-view="awards" hidden>
  <section class="cer"><div class="spk"></div>

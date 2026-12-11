@@ -255,6 +255,9 @@ a.hr:hover{border-color:var(--pur)}
 <style>
 .ctool .eb{align-self:center}
 .ctool{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:22px 0 18px}
+.ctool select{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);max-width:180px;cursor:pointer}
+.reqbtn{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}.reqbtn:hover{border-color:var(--pur);color:var(--pur2)}
+.reqtx{white-space:pre-wrap;line-height:1.75;font-size:15px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;max-height:55vh;overflow:auto}
 .ctool input{font:inherit;font-size:16px;min-height:44px;padding:0 14px 0 40px;border-radius:999px;border:1.5px solid var(--line);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%23999' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 14px 50% no-repeat;color:var(--ink);width:min(100%,280px)}
 .cfeat{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0;overflow:hidden;border-radius:20px;margin-bottom:26px;text-decoration:none;background:#17121f;color:#fff}
 .cfeat .cin{padding:clamp(20px,3vw,34px);display:flex;flex-direction:column;justify-content:center;gap:10px}
@@ -280,7 +283,7 @@ a.hr:hover{border-color:var(--pur)}
  <section class="band"><div class="wrap">
    <div class="eyebrow" id="cEye"></div><h1 class="vh" id="cTitle"></h1><p class="vi" id="cIntro"></p>
    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="eb ed" data-edit="page" data-i="0" type="button">✎ 머리말 수정</button><button class="eb ed" data-add="clips" type="button">＋ 영상 링크 추가</button></div>
-   <div class="ctool"><div class="tabs" role="group" aria-label="분류" id="cTabs"></div><button class="eb ed" data-edit="clipcats" data-i="0" type="button">✎ 분류 편집</button><span style="flex:1"></span><input id="cq" type="search" placeholder="제목·멤버 검색" aria-label="클립 검색"></div>
+   <div class="ctool"><div class="tabs" role="group" aria-label="분류" id="cTabs"></div><button class="eb ed" data-edit="clipcats" data-i="0" type="button">✎ 분류 편집</button><span style="flex:1"></span><select id="cmem" aria-label="멤버별 보기"><option value="">전체 멤버</option></select><input id="cq" type="search" placeholder="제목·멤버 검색" aria-label="클립 검색"><button type="button" class="reqbtn" id="reqBtn">＋ 추가 요청</button><button class="eb ed" data-edit="clipreq" data-i="0" type="button">✎ 요청 안내</button></div>
    <div id="cfeat"></div>
    <div class="cgrid" id="cgrid"></div>
    <p class="mute small" style="margin-top:18px">카드를 누르면 사이트 안에서 재생돼요. 영상 파일을 올린 클립은 바로 재생되고, 링크만 있는 클립은 '원본에서 보기'로 열 수 있어요. 예시 클립은 샘플이에요.</p>
@@ -606,7 +609,11 @@ function schedule(){
 }
 const PLAT=u=>{u=String(u||'');return /youtu\.?be/.test(u)?['YouTube','#ff3b3b']:/sooplive|afreeca/.test(u)?['SOOP','#3b6bff']:/chzzk/.test(u)?['치지직','#00b36b']:/instagram/.test(u)?['Instagram','#c13584']:/tiktok/.test(u)?['TikTok','#111']:['영상','#7a5fd6']};
 const PLAY='<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>';
-let cf='전체',cq='';
+let cf='전체',cq='',cmf='';
+const whoList=c=>String(c.who||'').split(/\s*[,&·]\s*/).filter(Boolean);
+function openReq(){const R=S.clipReq||{};cur=null;$('#dlg').classList.remove('th');
+  $('#dform').innerHTML=`<h3 style="font-size:22px">${esc(R.title||'영상 추가 요청')}</h3><div class="reqtx">${R.text?esc(R.text):`<span class="mute">아직 안내 내용이 없어요.${editing?' 아래 \'내용 수정\'에서 적어주세요.':''}</span>`}</div>${/^https:\/\//.test(R.link||'')?`<a class="btn" href="${esc(R.link)}" target="_blank" rel="noopener" style="align-self:flex-start">${esc(R.linkText||'요청하러 가기')} ↗</a>`:''}<div class="row">${editing?'<button type="button" class="eb" style="display:inline-flex;margin-right:auto" data-edit="clipreq" data-i="0">✎ 내용 수정</button>':''}<button type="button" class="btn ghost" id="fCancel">닫기</button></div>`;
+  if(!$('#dlg').open)$('#dlg').showModal()}
 const vok=v=>/^(\/_blob\/|media\/|https:\/\/)/.test(v||'');
 const ytId=u=>{const m=String(u||'').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/);return m?m[1]:''};
 const ytOK=()=>!artifact;
@@ -633,10 +640,12 @@ function clip(){
   const ALL=S.clipAll||'전체';const cats=[ALL,...S.clipCats];if(!cats.includes(cf))cf=ALL;
   $('#cTabs').innerHTML=cats.map(c=>`<button type="button" data-cf="${esc(c)}" aria-pressed="${c===cf}">${esc(c)}</button>`).join('');
   const q=cq.trim().toLowerCase();
-  const list=S.clips.map((c,i)=>({...c,i})).filter(c=>(cf===ALL||c.cat===cf)&&(!q||(c.title+' '+c.who).toLowerCase().includes(q))).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const cnt={};S.clips.forEach(c=>whoList(c).forEach(n=>cnt[n]=(cnt[n]||0)+1));const names=[...new Set([...S.members.map(m=>m.name),...Object.keys(cnt)])].filter(Boolean);if(cmf&&!names.includes(cmf))cmf='';
+  $('#cmem').innerHTML='<option value="">전체 멤버</option>'+names.map(n=>`<option value="${esc(n)}"${n===cmf?' selected':''}>${esc(n)}${cnt[n]?` (${cnt[n]})`:''}</option>`).join('');$('#reqBtn').textContent=(S.clipReq&&S.clipReq.btn)||'＋ 추가 요청';
+  const list=S.clips.map((c,i)=>({...c,i})).filter(c=>(cf===ALL||c.cat===cf)&&(!cmf||whoList(c).includes(cmf))&&(!q||(c.title+' '+c.who).toLowerCase().includes(q))).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   const th=(c,big)=>{const [pn,pc]=PLAT(c.url),m=mem(c.who);return `<div class="thumb" style="background:linear-gradient(135deg,${GR[c.i%GR.length]})">${cthumb(c)?`<img src="${esc(cthumb(c))}" alt="">`:`<span class="ini">${esc((c.who||'').slice(0,1))}</span>`}<span class="plat" style="background:${pc}">${esc(pn)}</span><span class="play">${PLAY}</span>${c.duration?`<span class="dur">${esc(c.duration)}</span>`:''}<label class="up">썸네일 바꾸기<input type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/*" data-photo="clips" data-i="${c.i}" data-k="thumb"></label></div>`};
   const dt=d=>/^\d{4}-\d{2}-\d{2}/.test(d||'')?`${Number(d.slice(5,7))}월 ${Number(d.slice(8,10))}일`:esc(d||'');
-  const f=!q&&cf===ALL&&list.find(c=>c.pin);
+  const f=!q&&!cmf&&cf===ALL&&list.find(c=>c.pin);
   $('#cfeat').innerHTML=f?`<div><a class="cfeat" ${vlink(f)}>${th(f,1)}<div class="cin"><span class="ccat">추천 클립${f.cat?' · '+esc(f.cat):''}</span><h2>${esc(f.title)}</h2>${f.desc?`<div class="ds">${esc(f.desc)}</div>`:''}<div class="cmeta" style="color:rgba(255,255,255,.75)">${av(mem(f.who))}${esc(f.who)} · ${dt(f.date)}</div><span class="btn" style="align-self:flex-start;margin-top:6px">영상 보러 가기 ↗</span></div></a>${eb('clips',f.i,'추천 클립 수정')}</div>`:'';
   $('#cgrid').innerHTML=list.filter(c=>c!==f).map(c=>`<div><a class="cc" ${vlink(c)}>${th(c)}<div><div class="ccat">${esc(c.cat||'')}</div><h3>${esc(c.title)}</h3></div><div class="cmeta">${av(mem(c.who))}<span>${esc(c.who)}</span><span>·</span><span>${dt(c.date)}</span></div></a>${eb('clips',c.i,'수정')}</div>`).join('')||(f?'':empty('조건에 맞는 클립이 없어요.'));
 }
@@ -752,6 +761,7 @@ const F={
   crew:[['founded','창단일','date'],['total','역대 멤버 수','num'],['b1label','CREW INFO 버튼 글자 (예: 나무위키)'],['b1url','버튼 링크 (https://)'],['t2','두 번째 칸 제목 (예: BATTLE RECORD, 비우면 숨김)'],['b2label','두 번째 칸 버튼 글자'],['b2url','두 번째 칸 버튼 링크 (https://)']],
   histpage:[['eyebrow','윗줄 작은 문구'],['title','제목'],['intro','소개']],
   recset:[['th','후보 자동 등록 기준 — 업 👍 몇 개부터 후보자가 될까요?','num']],
+  clipreq:[['btn','버튼 글자 (비우면 ＋ 추가 요청)'],['title','팝업 제목 (예: 영상 추가 요청)'],['text','팝업 내용 (요청 방법·규칙 등)','area'],['link','팝업 안 버튼 링크 (선택, https:// — 예: 구글폼, 오픈채팅)'],['linkText','링크 버튼 글자 (예: 요청하러 가기)']],
   clipcats:[['all','첫 탭 이름 (예: 전체)'],['list','분류 목록 (쉼표로 구분, 순서대로 보여요. 이름을 고치면 기존 클립도 함께 바뀌어요)']],
   awcats:[['list','상 목록 (쉼표로 구분, 순서대로 보여요)']],
   noms:[['ed','회차 (숫자)','num'],['cat','상 이름','awcat'],['who','후보 이름 (커플은 "민동 & 하늘")'],['sub','아래 작은 글 (예: 대표 방송, 직책)'],['link','링크 (방송국·영상 등 https://)'],['linkText','링크 버튼 글자 (비우면 자동)'],['links','추가 링크들 (유튜브·인스타·틱톡 등 — 아이콘으로 보여요)','links'],['videos','영상 (최대 5개 — 제목을 적으면 큰 화면 옆 목록에 나와요, 각 20MB 이하)','vids'],['img','사진 (선택, 칸을 꽉 채워요)','img']],
@@ -764,13 +774,13 @@ const F={
   groups:[['list','소속 목록 (쉼표로 구분)']],
   page:[['eyebrow','윗줄 작은 문구'],['title','제목 (AWARDS는 시상식 이름, 예: 배민동 시상식)'],['eng','(AWARDS) 영어 이름 — 예: Baemindong Awards'],['intro','소개 문구','area']]
 };
-const TT={members:'멤버',soon:'곧 켜요',schedule:'일정',notices:'공지',hero:'배너',features:'오른쪽 카드',history:'HISTORY 기록',awards:'수상자',noms:'후보',rnoms:'추천 후보',awcats:'상 목록',recset:'추천 기준',clipcats:'클립 분류',history:'HISTORY 기록',crew:'크루 정보',histpage:'HISTORY 머리말',heroes:'배너',gdesc:'소속 설명',clips:'클립',links:'링크',site:'사이트·로고',groups:'소속',page:'페이지'};
+const TT={members:'멤버',soon:'곧 켜요',schedule:'일정',notices:'공지',hero:'배너',features:'오른쪽 카드',history:'HISTORY 기록',awards:'수상자',noms:'후보',rnoms:'추천 후보',awcats:'상 목록',recset:'추천 기준',clipcats:'클립 분류',clipreq:'영상 추가 요청 안내',history:'HISTORY 기록',crew:'크루 정보',histpage:'HISTORY 머리말',heroes:'배너',gdesc:'소속 설명',clips:'클립',links:'링크',site:'사이트·로고',groups:'소속',page:'페이지'};
 let cur=null;
 const prow=w=>`<div class="prow"><input placeholder="이름" data-pn value="${esc(w.name)}" aria-label="이름"><input placeholder="링크 https://" data-pl value="${esc(w.link)}" aria-label="링크"><button type="button" class="eb" style="display:inline-flex" data-prm="1" aria-label="빼기">✕</button></div>`;
 const lrow=u=>`<div class="prow" style="grid-template-columns:minmax(0,1fr) auto"><input placeholder="https://" data-lu value="${esc(u)}" aria-label="링크"><button type="button" class="eb" style="display:inline-flex" data-prm="1" aria-label="빼기">✕</button></div>`;
 function openForm(kind,i){
   const isNew=i<0;
-  let obj=kind==='site'?S.site:kind==='hero'?S.hero:kind==='page'?(S.pages[view]||{}):kind==='recset'?{th:TH()}:kind==='clipcats'?{all:S.clipAll||'전체',list:S.clipCats.join(', ')}:kind==='crew'?(S.crew||{}):kind==='histpage'?(S.histPage||{}):kind==='awcats'?{list:S.awcats.join(', ')}:kind==='gdesc'?{desc:(S.gdesc||{})[S.groups[i]]||''}:kind==='groups'?{list:S.groups.filter(g=>g!=='전체').join(', ')}:isNew?{}:S[kind][i];
+  let obj=kind==='site'?S.site:kind==='hero'?S.hero:kind==='page'?(S.pages[view]||{}):kind==='recset'?{th:TH()}:kind==='clipreq'?{...(S.clipReq||{})}:kind==='clipcats'?{all:S.clipAll||'전체',list:S.clipCats.join(', ')}:kind==='crew'?(S.crew||{}):kind==='histpage'?(S.histPage||{}):kind==='awcats'?{list:S.awcats.join(', ')}:kind==='gdesc'?{desc:(S.gdesc||{})[S.groups[i]]||''}:kind==='groups'?{list:S.groups.filter(g=>g!=='전체').join(', ')}:isNew?{}:S[kind][i];
   if(isNew&&kind==='schedule')obj={date:selDay||`${ym[0]}-${p2(ym[1]+1)}-01`};
   if(isNew&&kind==='awards'){obj=preset||{ed:aEd||1};preset=null}
   if(isNew&&kind==='noms'){obj=preset||{ed:aEd||1};preset=null}
@@ -793,7 +803,7 @@ function openForm(kind,i){
     if(t==='group')return `<label>${lab}<select name="${k}">${S.groups.filter(g=>g!=='전체').map(g=>`<option ${g===v?'selected':''}>${esc(g)}</option>`).join('')}</select></label>`;
     if(t==='img')return `<label>${lab}<span style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><img class="prev" data-prev="${k}" src="${esc(safeImg(v))}" alt=""><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-file="${k}"><button type="button" class="eb" style="display:inline-flex" data-clear="${k}">사진 지우기</button></span></label>`;
     return `<label>${lab}<input name="${k}" type="${t==='num'||t==='cnum'?'number':t==='date'?'date':t==='dt'?'datetime-local':t==='month'?'month':'text'}" value="${esc(v)}"></label>`}).join('');
-  $('#dform').innerHTML=`<h3 style="font-size:24px">${TT[kind]} ${isNew?'추가':'수정'}</h3>${html}<div class="row">${!isNew&&!['site','groups','page','hero','gdesc','heroes','awcats','crew','histpage','clipcats','recset'].includes(kind)?'<button type="button" class="btn del" id="fDel">삭제</button>':''}<button type="button" class="btn ghost" id="fCancel">취소</button><button type="submit" class="btn">저장</button></div>`;
+  $('#dform').innerHTML=`<h3 style="font-size:24px">${TT[kind]} ${isNew?'추가':'수정'}</h3>${html}<div class="row">${!isNew&&!['site','groups','page','hero','gdesc','heroes','awcats','crew','histpage','clipcats','recset','clipreq'].includes(kind)?'<button type="button" class="btn del" id="fDel">삭제</button>':''}<button type="button" class="btn ghost" id="fCancel">취소</button><button type="submit" class="btn">저장</button></div>`;
   $('#dlg').showModal();
 }
 async function shrink(file){
@@ -841,12 +851,13 @@ $('#dform').addEventListener('submit',e=>{
   else if(k==='clipcats'){const old=S.clipCats,nw=cur.obj.list.split(',').map(x=>x.trim()).filter(Boolean);old.forEach((o,j)=>{if(j<nw.length&&!nw.includes(o)&&!old.includes(nw[j]))S.clips.forEach(c=>{if(c.cat===o)c.cat=nw[j]})});S.clipCats=nw;S.clipAll=cur.obj.all||'전체';cf=S.clipAll}
   else if(k==='crew'){for(const x of ['b1url','b2url'])if(cur.obj[x]&&!/^https:\/\//.test(cur.obj[x]))cur.obj[x]='https://'+cur.obj[x].replace(/^http:\/\//,'');S.crew=cur.obj}
   else if(k==='histpage')S.histPage=cur.obj;
+  else if(k==='clipreq'){if(cur.obj.link&&!/^https:\/\//.test(cur.obj.link))cur.obj.link='https://'+cur.obj.link.replace(/^http:\/\//,'');S.clipReq=cur.obj}
   else if(k==='awcats'){S.awcats=cur.obj.list.split(',').map(x=>x.trim()).filter(Boolean)}
   else if(k==='gdesc'){S.gdesc=S.gdesc||{};S.gdesc[S.groups[cur.i]]=cur.obj.desc}
   else if(k==='groups'){const old=S.groups;S.groups=['전체',...cur.obj.list.split(',').map(s=>s.trim()).filter(s=>s&&s!=='전체')];grp='전체'}
   if(k==='awards'&&cur.i<0)S.awards=S.awards.filter(a=>!((Number(a.ed)||1)===(Number(cur.obj.ed)||1)&&a.cat===cur.obj.cat));
   if(k==='clips'&&cur.obj.pin)S.clips.forEach(c=>c.pin=false);
-  if(['site','hero','page','gdesc','groups','awcats','crew','histpage','clipcats','recset'].includes(k)){}
+  if(['site','hero','page','gdesc','groups','awcats','crew','histpage','clipcats','recset','clipreq'].includes(k)){}
   else if(cur.i<0){if(k==='members')cur.obj.id='m'+Date.now();S[k].push(cur.obj)}
   else S[k][cur.i]=cur.obj;
   $('#dlg').close();save();
@@ -902,6 +913,8 @@ syncTheme();
 document.addEventListener('click',e=>{const b=e.target.closest('#pauseBtn');if(!b)return;e.preventDefault();e.stopPropagation();paused=!paused;$('#hrow').classList.toggle('paused',paused);b.innerHTML=paused?PLAY_I:PAUSE_I;b.setAttribute('aria-label',paused?'슬라이드 재생':'슬라이드 멈춤')},true);
 const _old=()=>{const p=$('#hbig').classList.toggle('paused');$('#pauseBtn').setAttribute('aria-label',p?'슬라이드 재생':'슬라이드 멈춤');$('#pauseBtn').innerHTML=p?'<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2l10 6-10 6z"/></svg>':'<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg>'};
 $('#cq').addEventListener('input',e=>{cq=e.target.value;clip()});
+$('#cmem').addEventListener('change',e=>{cmf=e.target.value;clip()});
+$('#reqBtn').addEventListener('click',openReq);
 $('#editToggle').onclick=()=>{editing=!editing;render()};
 $('#pEdit').onclick=()=>openForm('page',0);
 const mv=d=>{let [y,m]=ym;m+=d;if(m<0){m=11;y--}if(m>11){m=0;y++}ym=[y,m];selDay=null;render()};
